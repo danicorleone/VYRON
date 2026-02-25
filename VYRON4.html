@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>VYRON</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:#070010;
+color:white;
+}
+
+/* PARTICLES BACKGROUND */
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* SECTIONS */
+.section{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+transition:0.6s;
+}
+
+.hidden{
+opacity:0;
+pointer-events:none;
+}
+
+/* LOGO */
+.brand{
+font-family:'Orbitron';
+font-size:60px;
+letter-spacing:6px;
+text-shadow:0 0 20px #a100ff;
+animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+from{ text-shadow:0 0 10px #7b00ff;}
+to{ text-shadow:0 0 35px #d000ff;}
+}
+
+.est{
+opacity:0.6;
+margin-bottom:40px;
+}
+
+/* CARD */
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+padding:40px;
+border-radius:15px;
+}
+
+/* INPUT */
+input{
+padding:12px;
+margin:8px;
+border:none;
+border-radius:8px;
+width:240px;
+background:#120022;
+color:white;
+}
+
+/* BUTTON */
+button{
+padding:12px 30px;
+border:none;
+border-radius:8px;
+background:#8a00ff;
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px #b700ff;
+}
+
+/* COMING SOON */
+.coming{
+font-family:'Orbitron';
+font-size:70px;
+letter-spacing:8px;
+animation:pulse 2s infinite alternate;
+}
+
+@keyframes pulse{
+from{opacity:.5;transform:scale(1);}
+to{opacity:1;transform:scale(1.1);}
+}
+
+#adminPanel{
+display:none;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="section">
+
+<h1 class="brand">VYRON</h1>
+<div class="est">est. 2026</div>
+
+<div class="card">
+<h2>Access</h2>
+
+<input id="username" placeholder="Username"><br>
+<input id="password" type="password" placeholder="Password"><br>
+
+<button onclick="register()">ENTER</button>
+
+<div id="adminPanel">
+<h3>Admin Panel</h3>
+<ul id="userList"></ul>
+</div>
+
+</div>
+</div>
+
+<!-- COMING SOON PAGE -->
+<div id="comingPage" class="section hidden">
+<div class="coming">COMING SOON</div>
+</div>
+
+<script>
+
+/* ADMIN ACCOUNT */
+const adminUser="danicorleone";
+const adminPass="danic28";
+
+let users=JSON.parse(localStorage.getItem("users"))||[];
+
+/* LOGIN FUNCTION */
+function register(){
+
+let username = document.getElementById("username").value;
+let password = document.getElementById("password").value;
+
+if(!username || !password){
+alert("Completează câmpurile!");
+return;
+}
+
+/* ADMIN LOGIN */
+if(username===adminUser && password===adminPass){
+showAdmin();
+return;
+}
+
+/* SAVE USER */
+users.push({user:username,pass:password});
+localStorage.setItem("users",JSON.stringify(users));
+
+/* SWITCH PAGE (NO REDIRECT) */
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("comingPage").classList.remove("hidden");
+}
+
+/* ADMIN PANEL */
+function showAdmin(){
+document.getElementById("adminPanel").style.display="block";
+
+let list=document.getElementById("userList");
+list.innerHTML="";
+
+users.forEach(u=>{
+let li=document.createElement("li");
+li.textContent=`${u.user} | ${u.pass}`;
+list.appendChild(li);
+});
+}
+
+/* PARTICLES BACKGROUND */
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+for(let i=0;i<80;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+dx:(Math.random()-0.5),
+dy:(Math.random()-0.5)
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle="#a100ff";
+ctx.fill();
+
+p.x+=p.dx;
+p.y+=p.dy;
+
+if(p.x<0||p.x>canvas.width)p.dx*=-1;
+if(p.y<0||p.y>canvas.height)p.dy*=-1;
+});
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
